@@ -1,0 +1,63 @@
+import random
+
+class Kart:
+    def __init__(self, seri, deger, puan):
+        self.seri = seri
+        self.deger = deger
+        self.puan = puan
+
+    def __repr__(self):
+        return f"{self.deger}{self.seri[0]}"  # Örn: A♠, 10♥
+
+class BatakOyunu:
+    def __init__(self):
+        self.seriler = ['Maça ♠', 'Kupa ♥', 'Karo ♦', 'Sinek ♣']
+        self.degerler = {
+            '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8,
+            '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14
+        }
+        self.oyuncular = {"Siz": [], "Bot 1": [], "Bot 2": [], "Bot 3": []}
+        self.koz = None
+        self.yerdeki_kartlar = []
+        self.skorlar = {isim: 0 for isim in self.oyuncular}
+
+    def deste_hazirla_ve_dagit(self):
+        deste = [Kart(s, d, p) for s in self.seriler for d, p in self.degerler.items()]
+        random.shuffle(deste)
+        for i, isim in enumerate(self.oyuncular.keys()):
+            # Kartları seriye ve puana göre sırala (Daha profesyonel görünüm)
+            self.oyuncular[isim] = sorted(deste[i*13:(i+1)*13], key=lambda x: (x.seri, x.puan))
+
+    def ihale_fazı(self):
+        print("\n--- İHALE AŞAMASI ---")
+        self.el_goster("Siz")
+        try:
+            teklif = int(input("Kaç el alırsınız? (1-13): "))
+        except:
+            teklif = 4
+        
+        print(f"İhale sizde kaldı! Hedef: {teklif}")
+        self.koz = input("Koz seçin (Maça, Kupa, Karo, Sinek): ").capitalize()
+        return teklif
+
+    def el_goster(self, oyuncu_adi):
+        print(f"\n{oyuncu_adi} Elindeki Kartlar:")
+        print(" | ".join([str(k) for k in self.oyuncular[oyuncu_adi]]))
+
+    def oyun_baslat(self):
+        self.deste_hazirla_ve_dagit()
+        hedef = self.ihale_fazı()
+        
+        print(f"\nOyun başlıyor! Koz: {self.koz}")
+        # Burada her el için döngü (13 el) kurulabilir.
+        # Basitlik adına ilk eli simüle ediyoruz:
+        self.kart_oyna("Siz")
+
+    def kart_oyna(self, oyuncu_adi):
+        el = self.oyuncular[oyuncu_adi]
+        secim = el.pop(0) # Basitçe ilk kartı atar
+        print(f"{oyuncu_adi} şunu oynadı: {secim}")
+
+if __name__ == "__main__":
+    oyun = BatakOyunu()
+    oyun.oyun_baslat()
